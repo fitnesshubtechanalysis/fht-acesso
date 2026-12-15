@@ -33,7 +33,11 @@ public sealed class AccessDecisionService
             return DecideEmployee(member, score);
 
         if (member.Status != MemberStatus.Blocked && ContractAccess.BlocksAutomaticEntry(member))
+        {
+            if (member.OperationalStatus == "expired_recently" && !ContractAccess.Ended(member.ValidUntil))
+                return PlanNotStarted(member, score);
             return ContractExpired(member, score);
+        }
 
         if (!string.IsNullOrWhiteSpace(member.AccessDecisionKind)
             && Enum.TryParse<AccessDecisionKind>(member.AccessDecisionKind, ignoreCase: true, out var synced))
@@ -79,6 +83,24 @@ public sealed class AccessDecisionService
 
     public AccessDecision DecideManual(Member? member, string reason, double? score = null)
         => _evaluator.EvaluateManual(member, reason, score);
+
+    private static AccessDecision PlanNotStarted(Member member, double? score) => new()
+    {
+        Allowed = false,
+        Kind = AccessDecisionKind.RequireReception,
+        MemberId = member.Id,
+        MemberName = member.Name,
+        Score = score,
+        ReasonCode = ContractAccess.NotStartedReason,
+        CauseCode = ContractAccess.NotStartedReason,
+        OperationalStatus = member.OperationalStatus,
+        FinancialStatus = member.FinancialStatus,
+        AccessStatus = "blocked",
+        AllowAutomaticRelease = false,
+        RequiresManualRelease = true,
+        PublicMessage = ContractAccess.NotStartedMessage,
+        PrivateMessage = "Contrato já vendido, com início futuro. Não é plano vencido.",
+    };
 
     private static AccessDecision ContractExpired(Member member, double? score) => new()
     {

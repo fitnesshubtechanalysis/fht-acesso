@@ -11,7 +11,9 @@ public static class ContractAccess
 {
     public const string Reason = "contract_expired";
     public const string PublicMessage = "Plano vencido. Procure a recepção.";
-    public static readonly TimeSpan RefreshTimeout = TimeSpan.FromSeconds(2);
+    public const string NotStartedReason = "plan_not_started";
+    public const string NotStartedMessage = "Seu plano ainda não começou. Procure a recepção.";
+    public static readonly TimeSpan RefreshTimeout = TimeSpan.FromSeconds(8);
     const int UnitUtcOffsetHours = -4;
 
     public static bool Ended(DateTime? validUntil, DateTime? utcNow = null)

@@ -70,6 +70,20 @@ public class AccessDecisionServiceTests
     }
 
     [Fact]
+    public void Decide_FutureContract_IsNotAnnouncedAsExpired()
+    {
+        var member = RegularMember();
+        member.OperationalStatus = "expired_recently";
+        member.AccessStatus = "blocked";
+        member.ValidUntil = DateTime.UtcNow.Date.AddDays(20);
+
+        var d = _sut.Decide(member);
+        Assert.False(d.Allowed);
+        Assert.Equal(ContractAccess.NotStartedReason, d.ReasonCode);
+        Assert.Equal(ContractAccess.NotStartedMessage, d.PublicMessage);
+    }
+
+    [Fact]
     public void Decide_ManualRelease_StillOpensExpiredContract()
     {
         var member = RegularMember();
